@@ -27,4 +27,12 @@
         <Resource Include="Resources\Icons\RibbonIcon32.png"/>
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Core\Application\" />
+      <Folder Include="Core\Domain\" />
+      <Folder Include="Infrastructure\" />
+      <Folder Include="Presentation\ViewsModel\" />
+      <Folder Include="Presentation\Views\" />
+    </ItemGroup>
+
 </Project>
