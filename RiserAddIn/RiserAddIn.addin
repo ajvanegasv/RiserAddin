@@ -1,0 +1,14 @@
+<RevitAddIns>
+    <AddIn Type="Application">
+        <Name>RiserAddIn</Name>
+        <Assembly>RiserAddIn\RiserAddIn.dll</Assembly>
+        <AddInId>5A7ABE7C-241B-431E-AC22-DAC82B68085E</AddInId>
+        <FullClassName>RiserAddIn.Application</FullClassName>
+        <VendorId>Development</VendorId>
+        <VendorDescription></VendorDescription>
+    </AddIn>
+    <ManifestSettings>
+        <UseRevitContext>False</UseRevitContext>
+        <ContextName>RiserAddIn</ContextName>
+    </ManifestSettings>
+</RevitAddIns>
