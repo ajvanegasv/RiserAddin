@@ -19,7 +19,7 @@ public class StartupCommand : ExternalCommand
     /// <inheritdoc />
     public override void Execute()
     {
-        var uiDocument = UiDocument;
+        var uiDocument = Application.ActiveUIDocument;
         var mepExtractor = new RevitMepExtractor(uiDocument);
         var layoutEngine = new SchematicLayoutEngine(new RiserDetector());
         var riserDrawer = new RevitRiserDrawer(uiDocument);

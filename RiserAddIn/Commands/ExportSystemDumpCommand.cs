@@ -23,7 +23,7 @@ public class ExportSystemDumpCommand : ExternalCommand
     /// <inheritdoc />
     public override void Execute()
     {
-        var mepExtractor = new RevitMepExtractor(UiDocument);
+        var mepExtractor = new RevitMepExtractor(Application.ActiveUIDocument);
         var dump = mepExtractor.TryExtractFromCurrentSelection();
 
         if (dump is null)
