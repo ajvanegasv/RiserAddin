@@ -4,7 +4,7 @@ using RiserAddIn.Commands;
 namespace RiserAddIn;
 
 /// <summary>
-///     Provides the Revit application entry point.
+///     Provides the Revit application entry point and registers Ribbon commands.
 /// </summary>
 [UsedImplicitly]
 public class Application : ExternalApplication
@@ -17,9 +17,13 @@ public class Application : ExternalApplication
 
     private void CreateRibbon()
     {
-        var panel = Application.CreatePanel("Commands", "RiserAddIn");
+        var panel = Application.CreatePanel("Risers 2D", "RiserAddIn");
 
-        panel.AddPushButton<StartupCommand>("Execute")
+        panel.AddPushButton<StartupCommand>("Generar\nRiser 2D")
+            .SetImage("/RiserAddIn;component/Resources/Icons/RibbonIcon16.png")
+            .SetLargeImage("/RiserAddIn;component/Resources/Icons/RibbonIcon32.png");
+
+        panel.AddPushButton<ExportSystemDumpCommand>("Exportar\nDump JSON")
             .SetImage("/RiserAddIn;component/Resources/Icons/RibbonIcon16.png")
             .SetLargeImage("/RiserAddIn;component/Resources/Icons/RibbonIcon32.png");
     }

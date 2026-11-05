@@ -1,0 +1,189 @@
+{
+  "systemId": "410250",
+  "systemName": "AFS-Montante-01",
+  "systemCategory": "DomesticColdWater",
+  "levels": [
+    {
+      "id": "LVL_01",
+      "name": "Nivel 1 - Planta Baja",
+      "elevationFeet": 0.0
+    },
+    {
+      "id": "LVL_02",
+      "name": "Nivel 2 - Piso Tipo",
+      "elevationFeet": 10.0
+    },
+    {
+      "id": "LVL_03",
+      "name": "Nivel 3 - Piso Tipo",
+      "elevationFeet": 20.0
+    },
+    {
+      "id": "LVL_04",
+      "name": "Nivel 4 - Cubierta",
+      "elevationFeet": 30.0
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N01",
+      "x": 5.5,
+      "y": -8.2,
+      "z": 0.0,
+      "nodeType": "EndCap",
+      "associatedLevelId": "LVL_01"
+    },
+    {
+      "id": "N02",
+      "x": 15.5,
+      "y": -8.2,
+      "z": 0.0,
+      "nodeType": "Elbow",
+      "associatedLevelId": "LVL_01"
+    },
+    {
+      "id": "N03",
+      "x": 15.5,
+      "y": -8.2,
+      "z": 3.0,
+      "nodeType": "Tee",
+      "associatedLevelId": "LVL_01"
+    },
+    {
+      "id": "N04",
+      "x": 15.5,
+      "y": -8.2,
+      "z": 13.0,
+      "nodeType": "Tee",
+      "associatedLevelId": "LVL_02"
+    },
+    {
+      "id": "N05",
+      "x": 15.5,
+      "y": -8.2,
+      "z": 23.0,
+      "nodeType": "Tee",
+      "associatedLevelId": "LVL_03"
+    },
+    {
+      "id": "N06",
+      "x": 15.5,
+      "y": -8.2,
+      "z": 33.0,
+      "nodeType": "Elbow",
+      "associatedLevelId": "LVL_04"
+    },
+    {
+      "id": "N07",
+      "x": 24.5,
+      "y": -8.2,
+      "z": 3.0,
+      "nodeType": "Elbow",
+      "associatedLevelId": "LVL_01"
+    },
+    {
+      "id": "N08",
+      "x": 24.5,
+      "y": -8.2,
+      "z": 1.0,
+      "nodeType": "FixtureConnection",
+      "associatedLevelId": "LVL_01"
+    },
+    {
+      "id": "N09",
+      "x": 27.5,
+      "y": -8.2,
+      "z": 13.0,
+      "nodeType": "FixtureConnection",
+      "associatedLevelId": "LVL_02"
+    },
+    {
+      "id": "N10",
+      "x": 15.5,
+      "y": 1.8,
+      "z": 23.0,
+      "nodeType": "FixtureConnection",
+      "associatedLevelId": "LVL_03"
+    },
+    {
+      "id": "N11",
+      "x": 22.0,
+      "y": -8.2,
+      "z": 33.0,
+      "nodeType": "FixtureConnection",
+      "associatedLevelId": "LVL_04"
+    }
+  ],
+  "segments": [
+    {
+      "id": "SEG_INLET_01",
+      "startNodeId": "N01",
+      "endNodeId": "N02",
+      "diameterFeet": 0.1667,
+      "diameterDisplay": "2\""
+    },
+    {
+      "id": "SEG_RISER_01",
+      "startNodeId": "N02",
+      "endNodeId": "N03",
+      "diameterFeet": 0.1667,
+      "diameterDisplay": "2\""
+    },
+    {
+      "id": "SEG_RISER_02",
+      "startNodeId": "N03",
+      "endNodeId": "N04",
+      "diameterFeet": 0.1667,
+      "diameterDisplay": "2\""
+    },
+    {
+      "id": "SEG_RISER_03",
+      "startNodeId": "N04",
+      "endNodeId": "N05",
+      "diameterFeet": 0.125,
+      "diameterDisplay": "1 1/2\""
+    },
+    {
+      "id": "SEG_RISER_04",
+      "startNodeId": "N05",
+      "endNodeId": "N06",
+      "diameterFeet": 0.0833,
+      "diameterDisplay": "1\""
+    },
+    {
+      "id": "SEG_BRANCH_L1",
+      "startNodeId": "N03",
+      "endNodeId": "N07",
+      "diameterFeet": 0.0833,
+      "diameterDisplay": "1\""
+    },
+    {
+      "id": "SEG_DROP_L1",
+      "startNodeId": "N07",
+      "endNodeId": "N08",
+      "diameterFeet": 0.0417,
+      "diameterDisplay": "1/2\""
+    },
+    {
+      "id": "SEG_BRANCH_L2",
+      "startNodeId": "N04",
+      "endNodeId": "N09",
+      "diameterFeet": 0.0833,
+      "diameterDisplay": "1\""
+    },
+    {
+      "id": "SEG_BRANCH_L3",
+      "startNodeId": "N05",
+      "endNodeId": "N10",
+      "diameterFeet": 0.0625,
+      "diameterDisplay": "3/4\""
+    },
+    {
+      "id": "SEG_BRANCH_L4",
+      "startNodeId": "N06",
+      "endNodeId": "N11",
+      "diameterFeet": 0.0625,
+      "diameterDisplay": "3/4\""
+    }
+  ]
+}
