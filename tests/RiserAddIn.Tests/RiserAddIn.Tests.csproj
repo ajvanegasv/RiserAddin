@@ -22,6 +22,9 @@
 
     <ItemGroup>
         <Compile Include="..\..\RiserAddIn\Core\**\*.cs" LinkBase="Core"/>
+        <Compile Include="..\..\RiserAddIn.McpServer\Client\**\*.cs" LinkBase="McpServer\Client"/>
+        <Compile Include="..\..\RiserAddIn.McpServer\Protocol\**\*.cs" LinkBase="McpServer\Protocol"/>
+        <Compile Include="..\..\RiserAddIn.McpServer\Services\**\*.cs" LinkBase="McpServer\Services"/>
     </ItemGroup>
 
     <ItemGroup>
