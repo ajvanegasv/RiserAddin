@@ -24,7 +24,8 @@ public enum MepNodeType
     Tee = 3,
     Cross = 4,
     Transition = 5,
-    FixtureConnection = 6
+    FixtureConnection = 6,
+    Equipment = 7
 }
 
 /// <summary>
@@ -35,4 +36,14 @@ public enum SegmentOrientation
     Vertical = 0,
     Horizontal = 1,
     Sloped = 2
+}
+
+/// <summary>
+///     Specifies the ordering rule for riser columns when multiple stacks are present.
+/// </summary>
+public enum ColumnSortOrder
+{
+    Default = 0,
+    LeftToRight = 1,
+    RightToLeft = 2
 }

@@ -11,7 +11,11 @@ public sealed record LayoutConfiguration(
     double MinimumBranchSegmentLengthFeet = 3.0,
     double AnnotationOffsetFeet = 0.6,
     bool GenerateLevelReferenceLines = true,
-    double LevelLineHalfSpanFeet = 15.0);
+    double LevelLineHalfSpanFeet = 15.0,
+    IReadOnlyDictionary<string, string>? CustomLevelNames = null,
+    IReadOnlyDictionary<string, string>? CustomColumnLabels = null,
+    IReadOnlyDictionary<string, string>? CustomEquipmentLabels = null,
+    ColumnSortOrder ColumnSortOrder = ColumnSortOrder.Default);
 
 /// <summary>
 ///     Calculates an orthogonal 2D schematic layout from a 3D MEP piping graph.

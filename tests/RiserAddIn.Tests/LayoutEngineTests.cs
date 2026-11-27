@@ -165,12 +165,73 @@ public sealed class LayoutEngineTests
         Assert.Equal(4, spyDrawer.LastRenderedDiagram!.LevelReferenceLines.Count);
     }
 
+    [Fact]
+    public void RiserDetector_ShouldDetectAllVerticalSections_WhenOffsetByElbows()
+    {
+        var graph = MepFixtureLoader.LoadSampleGraph("mep_system_with_offset.json");
+        var detector = new RiserDetector();
+
+        var detectedRiser = detector.DetectMainRiser(graph);
+
+        Assert.Equal(0.0, detectedRiser.MinElevationFeet, precision: 3);
+        Assert.Equal(33.0, detectedRiser.MaxElevationFeet, precision: 3);
+        Assert.Equal(33.0, detectedRiser.TotalVerticalSpanFeet, precision: 3);
+
+        var riserSegmentIds = detectedRiser.OrderedSegments.Select(segment => segment.Id).ToList();
+        Assert.Equal(
+            ["SEG_RISER_01", "SEG_RISER_02", "SEG_RISER_03", "SEG_RISER_04", "SEG_RISER_05"],
+            riserSegmentIds);
+
+        var offsetSegmentIds = detectedRiser.OffsetSegments.Select(segment => segment.Id).ToList();
+        Assert.Equal(["SEG_OFFSET_JOG"], offsetSegmentIds);
+    }
+
+    [Fact]
+    public void SchematicLayoutEngine_ShouldRenderContinuousRiserWithOffsetJog()
+    {
+        var graph = MepFixtureLoader.LoadSampleGraph("mep_system_with_offset.json");
+        var engine = new SchematicLayoutEngine();
+
+        var diagram = engine.GenerateLayout(graph);
+
+        // All 5 vertical riser segments must be drawn as MainRiserLines (not just the first vertical segment)
+        Assert.Equal(5, diagram.MainRiserLines.Count);
+
+        // Total pipe lines must match all 11 segments in the MEP system
+        Assert.Equal(11, diagram.PipeLines.Count);
+
+        var linesById = diagram.PipeLines.ToDictionary(line => line.SegmentId);
+
+        // Lower vertical stack is at X = 0.0
+        Assert.Equal(0.0, linesById["SEG_RISER_01"].Start.X, precision: 3);
+        Assert.Equal(0.0, linesById["SEG_RISER_02"].End.X, precision: 3);
+
+        // Offset jog transitions horizontally at Z = 10.0 from X = 0.0 to X = 4.0
+        var offsetLine = linesById["SEG_OFFSET_JOG"];
+        Assert.Equal(0.0, offsetLine.Start.X, precision: 3);
+        Assert.Equal(10.0, offsetLine.Start.Y, precision: 3);
+        Assert.Equal(4.0, offsetLine.End.X, precision: 3);
+        Assert.Equal(10.0, offsetLine.End.Y, precision: 3);
+
+        // Upper vertical stack continues at X = 4.0 from Z = 10.0 to Z = 33.0
+        Assert.Equal(4.0, linesById["SEG_RISER_03"].Start.X, precision: 3);
+        Assert.Equal(4.0, linesById["SEG_RISER_04"].Start.X, precision: 3);
+        Assert.Equal(4.0, linesById["SEG_RISER_05"].End.X, precision: 3);
+        Assert.Equal(33.0, linesById["SEG_RISER_05"].End.Y, precision: 3);
+    }
+
     private sealed class FixtureMepExtractor : IMepExtractor
     {
         public IReadOnlyList<MepSystemSummaryDto> GetAvailableColdWaterSystems() =>
             [new MepSystemSummaryDto("410250", "AFS-Montante-01", 10)];
 
+        public ProjectMepSummaryDto GetProjectSummary() =>
+            ProjectMepSummaryDto.FromDumps([MepFixtureLoader.LoadRawDump()]);
+
         public RawMepSystemDump ExtractSystem(string systemIdOrName) =>
+            MepFixtureLoader.LoadRawDump();
+
+        public RawMepSystemDump ExtractSystems(IReadOnlyList<string> systemIdsOrNames) =>
             MepFixtureLoader.LoadRawDump();
 
         public RawMepSystemDump? TryExtractFromCurrentSelection() =>

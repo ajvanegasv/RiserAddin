@@ -13,9 +13,19 @@ public interface IMepExtractor
     IReadOnlyList<MepSystemSummaryDto> GetAvailableColdWaterSystems();
 
     /// <summary>
+    ///     Generates a lightweight summary of levels, MEP systems, and basic topological warnings.
+    /// </summary>
+    ProjectMepSummaryDto GetProjectSummary();
+
+    /// <summary>
     ///     Extracts the complete topological dump of a system by its identifier or name.
     /// </summary>
     RawMepSystemDump ExtractSystem(string systemIdOrName);
+
+    /// <summary>
+    ///     Extracts a combined topological dump for one or more specified systems.
+    /// </summary>
+    RawMepSystemDump ExtractSystems(IReadOnlyList<string> systemIdsOrNames);
 
     /// <summary>
     ///     Attempts to extract the MEP system associated with the currently selected element, if any.
