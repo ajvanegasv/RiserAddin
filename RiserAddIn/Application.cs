@@ -1,18 +1,44 @@
 using Nice3point.Revit.Toolkit.External;
 using RiserAddIn.Commands;
+using RiserAddIn.Infrastructure.Ipc;
 
 namespace RiserAddIn;
 
 /// <summary>
-///     Provides the Revit application entry point and registers Ribbon commands.
+///     Provides the Revit application entry point, registers Ribbon commands,
+///     and manages the lifecycle of the local IPC Bridge server.
 /// </summary>
 [UsedImplicitly]
 public class Application : ExternalApplication
 {
+    private RevitBridgeServer? _bridgeServer;
+
     /// <inheritdoc />
     public override void OnStartup()
     {
         CreateRibbon();
+        StartBridgeServer();
+    }
+
+    /// <inheritdoc />
+    public override void OnShutdown()
+    {
+        _bridgeServer?.Stop();
+        _bridgeServer?.Dispose();
+        _bridgeServer = null;
+    }
+
+    private void StartBridgeServer()
+    {
+        try
+        {
+            _bridgeServer = new RevitBridgeServer();
+            _bridgeServer.Start();
+        }
+        catch (Exception exception)
+        {
+            System.Diagnostics.Debug.WriteLine($"[RiserAddIn] Failed to start IPC Bridge Server: {exception.Message}");
+        }
     }
 
     private void CreateRibbon()
