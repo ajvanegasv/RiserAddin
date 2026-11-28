@@ -79,18 +79,38 @@ dotnet run --project RiserAddIn.McpServer/RiserAddIn.McpServer.csproj
 
 ---
 
-## 4. Configuración en Clientes MCP (Claude Desktop / Cursor / IDE)
+### Compilación y Publicación para Windows
+Para generar el ejecutable nativo de Windows (`.exe`):
+```bash
+dotnet publish RiserAddIn.McpServer/RiserAddIn.McpServer.csproj -c Release -r win-x64 --self-contained false -o RiserAddIn.McpServer/bin/Release/win-x64/publish
+```
 
-Agrega la configuración en `claude_desktop_config.json` (en Windows: `%APPDATA%\Claude\claude_desktop_config.json`):
+---
 
-### Conexión a Revit en Vivo (Windows):
+## 4. Configuración en Clientes MCP (Antigravity / Claude Desktop / Cursor)
+
+Agrega la configuración en `mcp_config.json` (en Antigravity) o `claude_desktop_config.json` (en Claude Desktop en `%APPDATA%\Claude\claude_desktop_config.json`):
+
+### Opción A: Conexión con el ejecutable `.exe` (Recomendado en Windows):
 ```json
 {
   "mcpServers": {
-    "revit-riser": {
+    "riser-mep": {
+      "command": "C:\\ruta\\a\\RiserAddIn.McpServer\\bin\\Release\\win-x64\\publish\\RiserAddIn.McpServer.exe",
+      "args": []
+    }
+  }
+}
+```
+
+### Opción B: Conexión usando el DLL con `dotnet`:
+```json
+{
+  "mcpServers": {
+    "riser-mep": {
       "command": "dotnet",
       "args": [
-        "C:\\dev\\RiserAddIn\\RiserAddIn.McpServer\\bin\\Debug\\net8.0\\RiserAddIn.McpServer.dll"
+        "C:\\ruta\\a\\RiserAddIn.McpServer\\bin\\Release\\net8.0\\RiserAddIn.McpServer.dll"
       ]
     }
   }
