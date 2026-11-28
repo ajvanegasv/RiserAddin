@@ -2,6 +2,8 @@
 
 Este documento detalla la arquitectura híbrida ("Cerebro en MCP, Manos en el Plugin"), las instrucciones de compilación y ejecución, los modos de conexión (en vivo y offline vía `--fixture`), y el **System Prompt / Criterio de Decisión** para el agente de IA.
 
+> **Instalación recomendada para usuarios finales (Windows):** Si deseas instalar el plugin de Revit (2023–2027) y el servidor MCP sin compilar manualmente ni instalar .NET 8, utiliza el instalador de Windows (`RiserAddIn-Setup-<versión>.exe`). Consulta las instrucciones completas en [`installer/README.md`](../installer/README.md).
+
 ---
 
 ## 1. Arquitectura del Sistema

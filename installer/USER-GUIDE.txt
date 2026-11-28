@@ -1,0 +1,87 @@
+===============================================================================
+  RiserAddIn - Guía Rápida de Uso (Plugin Revit + Servidor MCP Antigravity)
+===============================================================================
+
+Gracias por instalar RiserAddIn. Esta guía resume qué se instaló en tu equipo,
+cómo comenzar a usarlo y cómo resolver inconvenientes comunes.
+
+
+1. QUÉ SE INSTALÓ
+-------------------------------------------------------------------------------
+- Plugin para Autodesk Revit (RiserAddIn):
+  Instalado para las versiones de Revit seleccionadas (2023 a 2027) en:
+    %AppData%\Autodesk\Revit\Addins\<Año>\RiserAddIn.addin
+    %AppData%\Autodesk\Revit\Addins\<Año>\RiserAddIn\
+
+- Servidor MCP para Antigravity (RiserAddIn.McpServer.exe):
+  Ejecutable autocontenido (no requiere instalar .NET 8 por separado) en:
+    %LocalAppData%\RiserAddIn\McpServer\RiserAddIn.McpServer.exe
+
+- Configuración automática de Antigravity:
+  Si dejaste marcada la opción durante la instalación, el instalador registró
+  automáticamente el servidor MCP "riser-mep" en:
+    %UserProfile%\.gemini\config\mcp_config.json
+  (y también actualizó %UserProfile%\.gemini\antigravity\mcp_config.json si ya
+  existía previamente en tu equipo).
+
+
+2. CÓMO USARLO
+-------------------------------------------------------------------------------
+Paso 1 - Abre Autodesk Revit:
+  1. Inicia Autodesk Revit y abre un modelo MEP (hidráulico/sanitario).
+  2. Verifica en la cinta superior la pestaña "RiserAddIn" y el panel
+     "Risers 2D" (con los botones "Generar Riser 2D" y "Exportar Dump JSON").
+  3. Al iniciar Revit, el plugin levanta automáticamente el puente local IPC
+     para comunicarse con el servidor MCP.
+
+Paso 2 - Reinicia Antigravity:
+  1. Cierra y vuelve a abrir Antigravity para que recargue la configuración MCP.
+  2. Verifica que el servidor MCP "riser-mep" aparezca conectado/disponible.
+
+Paso 3 - Trabaja con el agente de IA:
+  Con tu proyecto MEP abierto en Revit, pídele al agente de Antigravity por
+  ejemplo:
+    - "Inspecciona los sistemas MEP disponibles en mi modelo de Revit."
+    - "Muéstrame la topología del sistema de agua fría y verifica advertencias."
+    - "Genera el diagrama riser 2D del sistema seleccionado."
+
+
+3. SOLUCIÓN RÁPIDA DE PROBLEMAS
+-------------------------------------------------------------------------------
+- No aparece la pestaña "RiserAddIn" en Revit:
+  * Cierra todas las sesiones abiertas de Revit y vuelve a abrirlo.
+  * Confirma que durante la instalación seleccionaste la versión exacta de
+    Revit que estás utilizando (2023, 2024, 2025, 2026 o 2027).
+
+- Antigravity no detecta el servidor "riser-mep":
+  * Cierra completamente Antigravity y vuelve a abrirlo.
+  * Revisa el registro de configuración automática en:
+      %LocalAppData%\RiserAddIn\mcp-config.log
+  * Si tu entorno utiliza otra ruta para mcp_config.json, agrega manualmente
+    el siguiente bloque dentro de "mcpServers" (reemplazando <TuUsuario> por tu
+    usuario de Windows):
+
+    {
+      "mcpServers": {
+        "riser-mep": {
+          "command": "C:\\Users\\<TuUsuario>\\AppData\\Local\\RiserAddIn\\McpServer\\RiserAddIn.McpServer.exe",
+          "args": []
+        }
+      }
+    }
+
+- El agente indica que no puede conectarse con Revit:
+  * Asegúrate de tener Autodesk Revit abierto con un proyecto cargado antes de
+    pedirle al agente que inspeccione sistemas o genere un riser.
+
+
+4. CÓMO DESINSTALAR
+-------------------------------------------------------------------------------
+Para desinstalar RiserAddIn de forma limpia:
+  1. Cierra Autodesk Revit y Antigravity.
+  2. Abre Configuración de Windows -> Aplicaciones -> Aplicaciones instaladas.
+  3. Busca "RiserAddIn (Plugin Revit + MCP)" y selecciona "Desinstalar".
+
+El desinstalador eliminará los archivos del plugin y del servidor MCP, y
+quitará únicamente la entrada "riser-mep" de la configuración de Antigravity
+sin afectar tus otros servidores MCP.

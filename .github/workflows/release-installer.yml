@@ -1,0 +1,106 @@
+name: Build Windows Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Installer version (e.g. 1.0.0)'
+        required: true
+        default: '1.0.0'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDKs (8.0 and 10.0)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Ensure Inno Setup 6 is installed
+        shell: pwsh
+        run: |
+          $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          $candidates = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+          )
+
+          $found = ($null -ne $iscc) -or ($candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1)
+          if (-not $found) {
+            Write-Host "Inno Setup 6 not found. Installing via Chocolatey..."
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) {
+              throw "Failed to install Inno Setup 6 (exit code $LASTEXITCODE)."
+            }
+          }
+          else {
+            Write-Host "Inno Setup 6 is already available."
+          }
+
+      - name: Resolve and validate installer version
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF -like 'refs/tags/v*') {
+            $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          }
+          else {
+            $version = $env:INPUT_VERSION
+          }
+
+          if ([string]::IsNullOrWhiteSpace($version) -or ($version -notmatch '^\d+\.\d+\.\d+(\.\d+)?\z')) {
+            throw "Invalid installer version '$version'. Expected format like '1.0.0' or '1.0.0.0' (tags should be e.g. 'v1.0.0')."
+          }
+
+          Write-Host "Resolved installer version: $version"
+          "INSTALLER_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          .\installer\build-installer.ps1 -Version $env:INSTALLER_VERSION
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RiserAddIn-Setup-${{ env.INSTALLER_VERSION }}
+          path: installer/output/RiserAddIn-Setup-${{ env.INSTALLER_VERSION }}.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: RiserAddIn v${{ env.INSTALLER_VERSION }}
+          files: installer/output/RiserAddIn-Setup-${{ env.INSTALLER_VERSION }}.exe
+          fail_on_unmatched_files: true
+          body: |
+            ## RiserAddIn v${{ env.INSTALLER_VERSION }} (Instalador para Windows)
+
+            ### Qué incluye este instalador
+            - **Plugin para Autodesk Revit 2023–2027** (`RiserAddIn`): detección automática de versiones de Revit instaladas en el equipo e instalación en `%AppData%\Autodesk\Revit\Addins\<Año>`.
+            - **Servidor MCP para Antigravity** (`RiserAddIn.McpServer.exe`): ejecutable autocontenido (`win-x64`, archivo único) — **no requiere instalar .NET 8 por separado**.
+            - **Configuración automática de Antigravity**: registra el servidor `riser-mep` en `mcp_config.json` preservando el resto de servidores MCP y creando copia de respaldo (`.bak`).
+            - **Desinstalación limpia**: disponible desde *Configuración de Windows → Aplicaciones instaladas → RiserAddIn*, removiendo archivos y la entrada `riser-mep`.
+
+            ### Cómo instalar
+            1. Cierra Autodesk Revit si está abierto.
+            2. Descarga y ejecuta `RiserAddIn-Setup-${{ env.INSTALLER_VERSION }}.exe`.
+            3. Haz clic en **Siguiente → Siguiente → Instalar** (no requiere permisos de administrador).
+            4. Abre Autodesk Revit, reinicia Antigravity y verifica el servidor MCP `riser-mep`.
